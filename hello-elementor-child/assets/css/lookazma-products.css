@@ -1,0 +1,15 @@
+.lk-lookazma-products {
+	width: 100%;
+}
+
+.lk-lookazma-products__grid.lk-shop-products-grid,
+#lk-archive-products.lk-lookazma-products__grid {
+	display: grid !important;
+	grid-template-columns: repeat(var(--lk-shop-cols, 4), minmax(0, 1fr)) !important;
+	gap: 14px !important;
+	align-items: stretch;
+}
+
+.lk-lookazma-products__pagination {
+	margin-top: 1.25rem;
+}
