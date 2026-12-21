@@ -289,35 +289,131 @@ $breadcrumb_html = function_exists( 'hello_elementor_child_get_breadcrumb_html' 
 $paged    = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
 $per_page = Hello_Elementor_Child_Custom_Category_Archive::get_per_page();
 
-$args = array(
-	'post_type'           => 'product',
-	'post_status'         => 'publish',
-	'posts_per_page'      => $per_page,
-	'paged'               => $paged,
-	'ignore_sticky_posts' => true,
-	'tax_query'           => array(
+$products_html   = '';
+$pagination      = '';
+$filters_html    = '';
+$subcategories   = array();
+$listing_count   = 0;
+$count_icon_html = $lk_cat_icon( 'package.svg' );
+
+if ( $is_mother ) {
+	$subcat_per_page = 15;
+	$children        = get_terms(
 		array(
-			'taxonomy'         => 'product_cat',
-			'field'            => 'term_id',
-			'terms'            => array( $term_id ),
-			'include_children' => true,
+			'taxonomy'   => 'product_cat',
+			'parent'     => $term_id,
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+	if ( is_wp_error( $children ) || ! is_array( $children ) ) {
+		$children = array();
+	}
+
+	$listing_count = count( $children );
+	$total_pages   = max( 1, (int) ceil( $listing_count / $subcat_per_page ) );
+	if ( $paged > $total_pages ) {
+		$paged = $total_pages;
+	}
+
+	$page_children = array_slice( $children, ( $paged - 1 ) * $subcat_per_page, $subcat_per_page );
+	foreach ( $page_children as $child ) {
+		if ( ! $child instanceof WP_Term ) {
+			continue;
+		}
+		$child_link = get_term_link( $child );
+		if ( is_wp_error( $child_link ) || ! is_string( $child_link ) ) {
+			continue;
+		}
+
+		$child_id  = (int) $child->term_id;
+		$child_acf = 'product_cat_' . $child_id;
+		$english   = $lk_field( $child_acf, 'en-cat' );
+		$cas       = $lk_field( $child_acf, 'cas_no-cat' );
+		if ( 0 === strcasecmp( $cas, 'N/A' ) ) {
+			$cas = '';
+		}
+
+		$thumb_id  = (int) get_term_meta( $child_id, 'thumbnail_id', true );
+		$image_url = '';
+		$image_alt = $child->name;
+		if ( $thumb_id > 0 ) {
+			$src = wp_get_attachment_image_url( $thumb_id, 'medium_large' );
+			if ( is_string( $src ) && '' !== $src ) {
+				$image_url = $src;
+				$meta_alt  = trim( (string) get_post_meta( $thumb_id, '_wp_attachment_image_alt', true ) );
+				if ( '' !== $meta_alt ) {
+					$image_alt = $meta_alt;
+				}
+			}
+		}
+
+		$product_count   = (int) $child->count;
+		$subcategories[] = array(
+			'id'           => $child_id,
+			'name'         => $child->name,
+			'english_name' => $english,
+			'cas'          => $cas,
+			'image'        => $image_url,
+			'image_alt'    => $image_alt,
+			'count_label'  => sprintf(
+				/* translators: %s: product count */
+				__( '%s محصول', 'hello-elementor-child' ),
+				number_format_i18n( $product_count )
+			),
+			'url'          => $child_link,
+		);
+	}
+
+	if ( $total_pages > 1 ) {
+		$pagination_base = str_replace( 999999999, '%#%', esc_url( get_pagenum_link( 999999999 ) ) );
+		$chevron_prev    = '<span class="lk-page-arrow lk-page-arrow--prev" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" focusable="false"><path fill="currentColor" d="M9.29 6.71a1 1 0 0 0 0 1.41L13.17 12l-3.88 3.88a1 1 0 1 0 1.41 1.41l4.59-4.59a1 1 0 0 0 0-1.41L10.7 6.7a1 1 0 0 0-1.41.01z"/></svg></span>';
+		$chevron_next    = '<span class="lk-page-arrow lk-page-arrow--next" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" focusable="false"><path fill="currentColor" d="M14.71 6.71a1 1 0 0 0-1.41 0L8.71 11.3a1 1 0 0 0 0 1.41l4.59 4.59a1 1 0 0 0 1.41-1.41L10.83 12l3.88-3.88a1 1 0 0 0 0-1.41z"/></svg></span>';
+		$links           = paginate_links(
+			array(
+				'base'      => $pagination_base,
+				'format'    => '',
+				'current'   => $paged,
+				'total'     => $total_pages,
+				'type'      => 'list',
+				'mid_size'  => 2,
+				'end_size'  => 1,
+				'prev_text' => $chevron_prev,
+				'next_text' => $chevron_next,
+			)
+		);
+		$pagination = is_string( $links ) ? $links : '';
+	}
+} else {
+	$args = array(
+		'post_type'           => 'product',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $per_page,
+		'paged'               => $paged,
+		'ignore_sticky_posts' => true,
+		'tax_query'           => array(
+			array(
+				'taxonomy'         => 'product_cat',
+				'field'            => 'term_id',
+				'terms'            => array( $term_id ),
+				'include_children' => true,
+			),
 		),
-	),
-);
+	);
 
-if ( class_exists( 'Hello_Elementor_Child_Archive_Product_Filter' ) ) {
-	$args = Hello_Elementor_Child_Archive_Product_Filter::apply_fragments_to_args( $args, null, true );
-}
+	if ( class_exists( 'Hello_Elementor_Child_Archive_Product_Filter' ) ) {
+		$args = Hello_Elementor_Child_Archive_Product_Filter::apply_fragments_to_args( $args, null, true );
+	}
 
-$query = new WP_Query( $args );
+	$query = new WP_Query( $args );
+	$listing_count = (int) $query->found_posts;
 
-$products_html = '';
-$pagination    = '';
-$filters_html  = '';
-if ( class_exists( 'Hello_Elementor_Child_Archive_Product_Filter' ) ) {
-	$products_html = Hello_Elementor_Child_Archive_Product_Filter::render_products_grid_html( $query, 'shop' );
-	$pagination    = Hello_Elementor_Child_Archive_Product_Filter::render_pagination_html( $query, $term_id, $paged, 'product_cat' );
-	$filters_html  = Hello_Elementor_Child_Archive_Product_Filter::render_filters_html();
+	if ( class_exists( 'Hello_Elementor_Child_Archive_Product_Filter' ) ) {
+		$products_html = Hello_Elementor_Child_Archive_Product_Filter::render_products_grid_html( $query, 'shop' );
+		$pagination    = Hello_Elementor_Child_Archive_Product_Filter::render_pagination_html( $query, $term_id, $paged, 'product_cat' );
+		$filters_html  = Hello_Elementor_Child_Archive_Product_Filter::render_filters_html();
+	}
 }
 
 $context['category_data'] = array(
@@ -339,7 +435,10 @@ $context['category_data'] = array(
 	'full_html'       => (string) ( $parsed['full_html'] ?? '' ),
 	'sections'        => is_array( $parsed['sections'] ?? null ) ? $parsed['sections'] : array(),
 	'has_specs'       => ! empty( $parsed['has_specs'] ) || array() !== $specs,
-	'count'           => (int) $query->found_posts,
+	'count'           => $listing_count,
+	'count_label'     => number_format_i18n( $listing_count ),
+	'subcategories'   => $subcategories,
+	'subcat_icon'     => $count_icon_html,
 	'breadcrumb_html' => $breadcrumb_html,
 	'filters_html'    => $filters_html,
 	'products_html'   => $products_html,

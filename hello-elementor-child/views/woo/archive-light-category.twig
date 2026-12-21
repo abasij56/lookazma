@@ -130,7 +130,7 @@
 				aria-selected="true"
 				aria-controls="lk-cat-panel-products"
 				data-lk-cat-tab="products"
-			>محصولات <span class="lk-cat-tabs__count">({{ category_data.count }})</span></button>
+			>{% if is_mother %}زیرمجموعه‌های {{ category_data.name }} <span class="lk-cat-tabs__count">({{ category_data.count_label }})</span>{% else %}محصولات <span class="lk-cat-tabs__count">({{ category_data.count }})</span>{% endif %}</button>
 			{% if category_data.has_specs %}
 				<button
 					type="button"
@@ -151,27 +151,69 @@
 			aria-labelledby="lk-cat-tab-products"
 			data-lk-cat-panel="products"
 		>
-			<div class="lk-lpt-shop">
-				<aside class="lk-lpt-shop__filters" aria-label="فیلترها">
-					{{ category_data.filters_html|raw }}
-				</aside>
-				<div class="lk-lpt-shop__main">
-					<div class="lk-lpt-shop__products">
-						<div
-							class="lk-archive-products__grid lk-shop-products-grid"
-							id="lk-archive-products"
-							role="list"
-							data-lk-native-grid="1"
-							style="--lk-lpt-cols: 4"
-						>
-							{{ category_data.products_html|raw }}
+			{% if is_mother %}
+				<div class="lk-cat-subcats">
+					{% if category_data.subcategories %}
+						<div class="lk-cat-subcats__grid">
+							{% for item in category_data.subcategories %}
+								<a class="lk-cat-subcat" href="{{ item.url }}">
+									<span class="lk-cat-subcat__media">
+										{% if item.image %}
+											<img src="{{ item.image }}" alt="{{ item.image_alt|default(item.name) }}" loading="lazy" decoding="async">
+										{% else %}
+											<span class="lk-cat-subcat__placeholder" aria-hidden="true"></span>
+										{% endif %}
+									</span>
+									<span class="lk-cat-subcat__body">
+										<strong class="lk-cat-subcat__name">{{ item.name }}</strong>
+										{% if item.english_name %}
+											<span class="lk-cat-subcat__en">{{ item.english_name }}</span>
+										{% endif %}
+										{% if item.cas %}
+											<span class="lk-cat-subcat__cas">CAS {{ item.cas }}</span>
+										{% endif %}
+										<span class="lk-cat-subcat__count">
+											{% if category_data.subcat_icon %}
+												<span class="lk-cat-subcat__count-icon" aria-hidden="true">{{ category_data.subcat_icon|raw }}</span>
+											{% endif %}
+											<span>{{ item.count_label }}</span>
+										</span>
+									</span>
+								</a>
+							{% endfor %}
 						</div>
-					</div>
-					<nav class="lk-archive-products__pagination lk-shop-pagination" id="lk-archive-products-pagination" aria-label="صفحه‌بندی">
-						{{ category_data.pagination_html|raw }}
-					</nav>
+					{% else %}
+						<p class="lk-cat-subcats__empty">زیردسته‌ای برای نمایش نیست.</p>
+					{% endif %}
+					{% if category_data.pagination_html %}
+						<nav class="lk-cat-subcats__pager" aria-label="صفحه‌بندی زیردسته‌ها">
+							{{ category_data.pagination_html|raw }}
+						</nav>
+					{% endif %}
 				</div>
-			</div>
+			{% else %}
+				<div class="lk-lpt-shop">
+					<aside class="lk-lpt-shop__filters" aria-label="فیلترها">
+						{{ category_data.filters_html|raw }}
+					</aside>
+					<div class="lk-lpt-shop__main">
+						<div class="lk-lpt-shop__products">
+							<div
+								class="lk-archive-products__grid lk-shop-products-grid"
+								id="lk-archive-products"
+								role="list"
+								data-lk-native-grid="1"
+								style="--lk-lpt-cols: 4"
+							>
+								{{ category_data.products_html|raw }}
+							</div>
+						</div>
+						<nav class="lk-archive-products__pagination lk-shop-pagination" id="lk-archive-products-pagination" aria-label="صفحه‌بندی">
+							{{ category_data.pagination_html|raw }}
+						</nav>
+					</div>
+				</div>
+			{% endif %}
 		</div>
 
 		{% if category_data.has_specs %}

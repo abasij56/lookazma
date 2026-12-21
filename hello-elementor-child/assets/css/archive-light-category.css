@@ -1183,6 +1183,219 @@ body.lk-light-category .lk-shop-products-grid .button:hover {
 	}
 }
 
+/* —— Mother subcategory cards (lk-cat-shell only) —— */
+.lk-cat-subcats {
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+.lk-cat-subcats__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.lk-cat-subcat {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 0;
+	padding: 1.15rem 0.9rem 1rem;
+	border: 1px solid var(--lk-cat-line, #d8dde3);
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: var(--lk-cat-shadow-tight);
+	color: inherit;
+	text-decoration: none;
+	text-align: center;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.lk-cat-subcat:hover,
+.lk-cat-subcat:focus-visible {
+	border-color: #b7c3d1;
+	box-shadow: var(--lk-cat-shadow-soft);
+	transform: translateY(-1px);
+	outline: none;
+}
+
+.lk-cat-subcat__media {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 148px;
+	margin-bottom: 0.85rem;
+}
+
+.lk-cat-subcat__media img {
+	display: block;
+	max-width: 100%;
+	max-height: 148px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+}
+
+.lk-cat-subcat__placeholder {
+	display: block;
+	width: 72%;
+	height: 92px;
+	border-radius: 10px;
+	background: var(--lk-cat-soft, #f3f4f6);
+}
+
+.lk-cat-subcat__body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.18rem;
+	width: 100%;
+	min-width: 0;
+}
+
+.lk-cat-subcat__name {
+	display: block;
+	width: 100%;
+	color: var(--lk-cat-h1, #0f172a);
+	font-size: 1.02rem;
+	font-weight: 800;
+	line-height: 1.45;
+}
+
+.lk-cat-subcat__en {
+	display: block;
+	width: 100%;
+	color: var(--lk-cat-muted, #64748b);
+	font-size: 0.86rem;
+	font-weight: 600;
+	line-height: 1.4;
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
+.lk-cat-subcat__cas {
+	display: block;
+	color: #94a3b8;
+	font-size: 0.8rem;
+	font-weight: 600;
+	line-height: 1.4;
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
+.lk-cat-subcat__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.28rem;
+	margin-top: 0.35rem;
+	color: var(--lk-cat-accent, #0f4c81);
+	font-size: 0.82rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.lk-cat-subcat__count-icon {
+	display: inline-flex;
+	color: var(--lk-cat-accent, #0f4c81);
+}
+
+.lk-cat-subcat__count-icon .lk-cat-icon {
+	width: 0.95rem;
+	height: 0.95rem;
+}
+
+.lk-cat-subcats__empty {
+	margin: 0;
+	padding: 1.25rem 0.5rem;
+	text-align: center;
+	color: var(--lk-cat-muted, #64748b);
+}
+
+.lk-cat-subcats__pager {
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	margin: 0.35rem 0 0.15rem;
+	direction: rtl;
+}
+
+.lk-cat-subcats__pager .page-numbers,
+.lk-cat-subcats__pager ul.page-numbers {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.lk-cat-subcats__pager .page-numbers li {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.lk-cat-subcats__pager a.page-numbers,
+.lk-cat-subcats__pager span.page-numbers {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.35rem;
+	height: 2.35rem;
+	min-width: 2.35rem;
+	min-height: 2.35rem;
+	padding: 0;
+	border: 1px solid #d8dde3;
+	border-radius: 999px;
+	background: #fff;
+	color: #0f4c81;
+	font-size: 0.9rem;
+	font-weight: 700;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.lk-cat-subcats__pager a.page-numbers:hover,
+.lk-cat-subcats__pager a.page-numbers:focus-visible,
+.lk-cat-subcats__pager span.page-numbers.current {
+	background: #0f4c81;
+	color: #fff;
+	border-color: #0f4c81;
+	outline: none;
+}
+
+.lk-cat-subcats__pager .page-numbers.dots {
+	border: 0;
+	background: transparent;
+	color: var(--lk-cat-muted, #64748b);
+	width: auto;
+	min-width: 1.4rem;
+}
+
+@media (max-width: 1024px) {
+	.lk-cat-subcats__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.lk-cat-subcats__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.lk-cat-subcat__media,
+	.lk-cat-subcat__media img {
+		height: 132px;
+		max-height: 132px;
+	}
+}
+
 @media (max-width: 640px) {
 	.lk-cat-mother-hero {
 		padding: 1rem;
